@@ -1,54 +1,111 @@
+// require('dotenv').config();
+// const mongoose = require('mongoose');
+// mongoose.connect(process.env.MONGO_URI);
 require('dotenv').config();
+const mongoose = require('mongoose');
+var mg = process.env.MONGO_URI
 
+mongoose.connect(mg, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true
+});
+const Schema = mongoose.Schema;
+const personSchema = new Schema({
+  name: { type: String, required: true },
+  age: Number,
+  favoriteFoods: [String]
+});
+let Person = mongoose.model("Person", personSchema);
 
-let Person;
 
 const createAndSavePerson = (done) => {
-  done(null /*, data*/);
+  var janeFonda = new Person({name: "Jane Fonda", age: 84, favoriteFoods: ["eggs", "fish", "fresh fruit"]});
+  janeFonda.save(function(err, data) {
+    if (err) return console.error(err);
+    done(null, data)
+  });
 };
 
+var arrayOfPeople = [
+  {name:"john" , age: 54 ,favoriteFoods: ["eggs","tamato","potato"]},
+  {name:"deo" , age: 54 ,favoriteFoods: ["eggs","tamato","potato"]},
+  {name:"lever" , age: 69 ,favoriteFoods: ["eggs","tamato","potato"]}
+]
 const createManyPeople = (arrayOfPeople, done) => {
-  done(null /*, data*/);
-};
+  Person.create(arrayOfPeople, function (err, people) {
+    if (err) return console.log(err);
+    done(null, people);
+  });
+}
 
 const findPeopleByName = (personName, done) => {
-  done(null /*, data*/);
+  Person.find({name:personName},function(err,Name) {
+    if (err) return console.log(err);
+    done(null,Name)
+  }
+);
 };
 
 const findOneByFood = (food, done) => {
-  done(null /*, data*/);
+  Person.findOne({favoriteFoods:food},function(err,one){
+    if(err) return console.log(err);
+    done(null ,one);
+  })
 };
 
 const findPersonById = (personId, done) => {
-  done(null /*, data*/);
+  Person.findById({_id:personId}, function(err , id){
+    if (err) return console.log(err);
+    done(null, id);
+  })
 };
 
 const findEditThenSave = (personId, done) => {
-  const foodToAdd = "hamburger";
-
-  done(null /*, data*/);
+  const foodToAdd = 'hamburger';
+  Person.findById(personId, (err, person) => {
+    if(err) return console.log(err); 
+    person.favoriteFoods.push(foodToAdd);
+    person.save((err, updatedPerson) => {
+      if(err) return console.log(err);
+      done(null, updatedPerson)
+    })
+  })
 };
-
 const findAndUpdate = (personName, done) => {
   const ageToSet = 20;
-
-  done(null /*, data*/);
+  Person.findOneAndUpdate({name:personName},{age:ageToSet},{new:true},(err,updateddoc) =>  {
+    if(err) return console.log(err);
+    done(null ,updateddoc)
+  })
 };
 
 const removeById = (personId, done) => {
-  done(null /*, data*/);
+  Person.findByIdAndDelete(personId,function(err , deleteper){
+    if (err) return console.log(err);
+    done(null,deleteper);
+  })
 };
 
 const removeManyPeople = (done) => {
   const nameToRemove = "Mary";
-
-  done(null /*, data*/);
+  Person.remove({name : nameToRemove},(err,rmname) => {
+    if (err) return console.log(err);
+    done(null,rmname);
+  })
 };
 
 const queryChain = (done) => {
   const foodToSearch = "burrito";
+  Person.find({favoriteFoods : foodToSearch})
+  .sort({ name: 'asc' })
+  .limit(2) 
+  .select('-age')
+  .exec(function(err, docs) {
+  if (err) return console.log(err);
+    //do something here
+    done(null,docs);
+});
 
-  done(null /*, data*/);
 };
 
 /** **Well Done !!**
